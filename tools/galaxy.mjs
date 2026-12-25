@@ -1,0 +1,5 @@
+// Saves the Milky Way that tools/galaxy.html paints as src/world/galaxy.webp, so that no visitor's computer has to paint it. Usage: node tools/galaxy.mjs
+import { chromium } from 'playwright-core'; import { execFileSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] }), p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGE', String(e).slice(0, 300)));
+await p.goto('http://localhost:5180/tools/galaxy.html'); await p.waitForFunction(() => window.__done, null, { timeout: 30000 }); writeFileSync('shots/galaxy.png', Buffer.from((await p.evaluate(() => window.__done)).split(',')[1], 'base64')); await b.close();
+console.log(execFileSync('python', ['-c', "import os\nfrom PIL import Image\ni=Image.open('shots/galaxy.png').convert('RGB');i.save('src/world/galaxy.webp',quality=82,method=6);print(i.size,os.path.getsize('src/world/galaxy.webp')//1024,'KB')"]).toString().trim());

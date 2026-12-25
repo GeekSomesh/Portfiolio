@@ -1,0 +1,3 @@
+<!doctype html><style>@font-face{font-family:Marcellus;src:url(/src/fonts/marcellus.woff2)}body{margin:0;background:#8a7d68}canvas{width:1024px;display:block}</style><b style="font-family:Marcellus;position:absolute;opacity:0">x</b><script type="module">
+import { sheet } from '/src/world/ink.js'; await document.fonts.load('400 40px Marcellus'); const t = performance.now(); document.body.append(sheet()); console.log('ink ms', performance.now() - t); document.title = 'ink ' + (performance.now() - t).toFixed(0) + ' ms';
+</script>

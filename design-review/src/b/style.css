@@ -1,0 +1,30 @@
+html:has(#app.b) { background: #9fd4d1; }   /* same colour past the ends of the page */
+.b { --ink: #0a2630; position: relative; overflow: hidden; background: #9fd4d1; color: var(--ink); font: 500 clamp(16px, calc(.265 * var(--u)), 21px)/1.5 Mukta, 'Trebuchet MS', sans-serif; color-scheme: light; }
+.b .gl { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; }
+.b nav, .b .block { position: absolute; z-index: 1; }
+.b nav { display: flex; gap: 28px; }
+.b nav a { color: inherit; text-decoration: none; font-weight: 600; }
+.b nav a:hover, .b .block a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.b a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.b h1, .b h2, .b dt { font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; }
+.b h1 { margin: 0; font-weight: 600; font-size: calc(1.62 * var(--u)); line-height: .92; letter-spacing: -0.02em; }
+.b .title { width: calc(8.8 * var(--u)); }
+.b .title p { max-width: 27em; margin: calc(.34 * var(--u)) 0 0; font-size: clamp(17px, calc(.33 * var(--u)), 26px); line-height: 1.42; }
+.b h2 { margin: 0 0 .2em; font-weight: 600; font-size: clamp(27px, calc(.6 * var(--u)), 48px); line-height: 1.02; letter-spacing: -0.01em; }
+.b .block p { margin: 0 0 .65em; }
+.b .entity { width: calc(8 * var(--u)); }
+.b .soren { width: calc(8.6 * var(--u)); }
+.b .next { width: calc(9.8 * var(--u)); }
+.b dl { display: flex; gap: calc(.6 * var(--u)); margin: .5em 0 .7em; }
+.b dt { white-space: nowrap; font-weight: 600; font-size: 1.65em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.b dd { margin: 0; font-size: .92em; line-height: 1.35; }
+.b .block a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.b .stations { display: grid; grid-template-columns: 1fr 1fr; gap: calc(.55 * var(--u)) calc(.8 * var(--u)); margin-top: calc(.5 * var(--u)); }
+.b h3 { margin: 0 0 .1em; font: 600 clamp(20px, calc(.38 * var(--u)), 30px)/1.15 'Baloo 2', 'Trebuchet MS', sans-serif; }
+.b .stations p { margin: 0; }
+@media (max-width: 1000px) {
+  .b .title { width: calc(9.4 * var(--u)); }
+  .b .entity, .b .soren { width: calc(8.15 * var(--u)); }
+  .b .next { width: calc(9.3 * var(--u)); }
+  .b .stations { grid-template-columns: 1fr; gap: 20px; }
+}

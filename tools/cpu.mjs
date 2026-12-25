@@ -1,0 +1,10 @@
+// How long the page's own code works on one frame, on the built-in graphics. Usage: node tools/cpu.mjs 0 1      SCALE=0.5 holds the resolution
+import { chromium } from 'playwright-core';
+const at = process.argv.slice(2).map(Number), b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', process.env.GPU === 'fast' ? '--force_high_performance_gpu' : '--force_low_power_gpu'] });
+const p = await (await b.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 })).newPage(); p.on('pageerror', (e) => console.log(String(e).slice(0, 200))); await p.routeWebSocket(/.*/, () => {});
+await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.__cpu = []; window.requestAnimationFrame = (f) => raf((t) => { const a = performance.now(); f(t); window.__cpu.push([t, performance.now() - a]); }); });
+await p.goto((process.env.BASE || 'http://localhost:5180/') + '?capture'); await p.waitForFunction(() => window.__stage, null, { timeout: 30000 });
+if (process.env.SCALE) await p.evaluate((k) => { const s = window.__stage; s.watch = () => {}; s.scale = k; s.resize(true); }, +process.env.SCALE);
+for (const i of at) { await p.evaluate((i) => scrollTo({ top: document.querySelectorAll('.stop')[i].offsetTop, behavior: 'instant' }), i); await p.waitForTimeout(900);
+  console.log(i, await p.evaluate(async () => { window.__cpu.length = 0; const t0 = performance.now(); await new Promise((r) => setTimeout(r, 1500)); const ms = performance.now() - t0, m = new Map(); for (const [t, d] of window.__cpu) m.set(t, (m.get(t) || 0) + d); const v = [...m.values()].sort((a, b) => a - b); return `${(m.size / ms * 1000).toFixed(0)} fps, code per frame: middle ${v[v.length >> 1].toFixed(1)} ms, slowest 5% ${v[Math.floor(v.length * 0.95)].toFixed(1)} ms, ${window.__stage.canvas.width}x${window.__stage.canvas.height}, calls ${window.__stage.renderer.info.render.calls}, triangles ${window.__stage.renderer.info.render.triangles}`; })); }
+await b.close();

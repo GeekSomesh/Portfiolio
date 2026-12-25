@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-single
+shots
+
+# Local tooling and generated Python files
+.claude/
+.vercel/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,5 @@
+// With reduced motion on, nothing should change on its own. Saves two frames 1.2 s apart for each preview.
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+await Promise.all(['a', 'b', 'c'].map(async (h) => { const p = await (await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })).newPage(); await p.routeWebSocket(/.*/, () => {}); await p.goto(`http://127.0.0.1:5190/?capture#${h}`); await p.waitForFunction(() => window.__stage); await p.waitForTimeout(4000); const s0 = await p.evaluate(() => [__stage.scale, matchMedia('(prefers-reduced-motion: reduce)').matches]); await p.screenshot({ path: `shots/still-${h}1.png` }); await p.waitForTimeout(1200); await p.screenshot({ path: `shots/still-${h}2.png` }); console.log(h, 'scale', s0[0], '->', await p.evaluate(() => __stage.scale), 'reduced', s0[1]); }));
+await b.close();

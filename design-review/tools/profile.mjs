@@ -1,0 +1,13 @@
+// Where start-up time goes, on a cold shader cache. Usage: node tools/profile.mjs b c
+import { chromium } from 'playwright-core';
+const base = process.env.BASE || 'http://127.0.0.1:5190/';
+for (const hash of process.argv.slice(2)) {
+  const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), cdp = await page.context().newCDPSession(page); await page.routeWebSocket(/.*/, () => {});
+  await page.addInitScript((salt) => { let n = 0; const put = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, src) { n++; put.call(this, s, src.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, (m) => /gl_FragCoord|out highp vec4|gl_FragColor|pc_fragColor/.test(src) && !/gl_Position/.test(src) ? `${m} if ( gl_FragCoord.x < -${salt + n}.5 ) discard;` : `${m} if ( gl_VertexID == -${salt + n} ) { gl_Position = vec4( 2.0 ); return; }`)); }; }, 1e5 + Math.floor(Math.random() * 8e5));
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start');
+  await page.goto("about:blank"); await page.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2", { powerPreference: "high-performance" }); g.clear(16384); g.finish(); }); await page.goto(`${base}?capture#${hash}`, { waitUntil: "commit" }); await page.waitForFunction(() => window.__stage, null, { timeout: 12000 }); await page.waitForTimeout(3500);
+  const { profile } = await cdp.send('Profiler.stop'), self = new Map(), by = new Map(profile.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of profile.nodes) for (const c of n.children || []) up.set(c, n.id);
+  profile.samples.forEach((id, i) => { const dt = (profile.timeDeltas[i] || 0) / 1000; let n = by.get(id); const own = n.callFrame.functionName || '(anon)'; if (/idle|program|garbage/.test(own) && own.startsWith('(')) return; const chain = []; for (let k = id; k && chain.length < 40; k = up.get(k)) { const f = by.get(k).callFrame; if (/\/src\//.test(f.url)) chain.push(`${f.functionName || 'anon'}@${f.url.split('/src/')[1].split('?')[0]}:${f.lineNumber + 1}`); } const key = own + '  <  ' + (chain.slice(0, 2).join(' < ') || 'library'); self.set(key, (self.get(key) || 0) + dt); });
+  console.log('\n' + hash + '\n' + [...self].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => String(Math.round(v)).padStart(6) + ' ms  ' + k).join('\n')); await browser.close();
+}

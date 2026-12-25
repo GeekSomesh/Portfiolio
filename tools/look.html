@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#20242e"></body><script type="module">
+// Shows sculpted pieces. ?s=name,x,y,scale,turn;name,... picks what stands where; &z=distance &y=height &f=lens
+import * as THREE from 'three'; import { sculptures } from '/src/world/figures.js';
+const Q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(+(Q.get('w') || 1560), +(Q.get('h') || 1000)); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(+(Q.get('f') || 22), r.domElement.width / r.domElement.height, .1, 50), Y = +(Q.get('y') || .5); c.position.set(0, Y + .15, +(Q.get('z') || 7)); c.lookAt(0, Y, 0); s.background = new THREE.Color('#20242e');
+const k = new THREE.DirectionalLight('#ffd9a8', 3.4); k.position.set(-2, 1.6, 2.2); const b = new THREE.DirectionalLight('#7ea2ff', 1.6); b.position.set(3, 2, -2); s.add(k, b, new THREE.HemisphereLight('#8fa6d8', '#40372c', .7));
+const g = (await sculptures())[Q.get('far') ? 'far' : 'near'], m = new THREE.MeshStandardMaterial({ color: '#c9c2b4', roughness: .55 }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTone; varying float vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = aTone;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT;').replace('#include <color_fragment>', '#include <color_fragment>\nint k = int(vT * 5. + .5); diffuseColor.rgb = k == 0 ? vec3(.10,.13,.19) : k == 1 ? vec3(.80,.55,.17) : k == 2 ? vec3(.80,.76,.66) : k == 3 ? vec3(.10,.24,.42) : k == 4 ? vec3(.95,.97,1.) : vec3(.4,.2,.1);'); };
+const plain = new THREE.MeshStandardMaterial({ color: '#c9c2b4', roughness: .55 });
+for (const t of (Q.get('s') || 'coffin,0,0,1,0').split(';')) { const [n, x, y, sc, ry, p] = t.split(','), q = new THREE.Mesh(g[n], p ? plain : m); q.position.set(+x, +y, 0); q.scale.setScalar(+sc); q.rotation.y = +ry; s.add(q); } r.render(s, c); window.__stage = 1;
+</script>

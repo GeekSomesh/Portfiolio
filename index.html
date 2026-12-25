@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Somesh Srivastava, AI and software</title>
+<meta name="description" content="Somesh Srivastava builds AI end to end: machine learning, deep learning, generative AI and the software that runs it. Nine projects stand as temples on the Nile, on a dark Egyptian night.">
+<meta name="theme-color" content="#040b1e">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/src/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Whoever opens the site from its beginning meets the Moon first. The first click, tap or key starts the music, which browsers keep silent
+// until then, and the Night Traveler leaps into the town. `gate`: waiting for that click, `called`: clicked while the world is still being built
+(() => {
+  const page = document.documentElement, off = new AbortController(), on = (type, act, passive = true) => addEventListener(type, act, { capture: true, passive, signal: off.signal });
+  if (new URLSearchParams(location.search).has('capture')) return;
+  history.scrollRestoration = 'manual'; if (location.hash.length > 1 || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  page.classList.add('gate');
+  const enter = (e) => {
+    off.abort(); if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); page.classList.replace('gate', 'called');
+    dispatchEvent(new CustomEvent('enter', { detail: { keys: e.type === 'keydown' || (e.type === 'click' && !e.detail) } }));
+  };
+  on('click', (e) => { if (!e.target.closest?.('.sound')) enter(e); }, false);
+  on('keydown', (e) => { if (/^( |Enter|Arrow|Page|Home|End)/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest?.('.sound')) enter(e); }, false);
+  on('wheel', (e) => { if (!e.ctrlKey) e.preventDefault(); }, false); on('scroll', (e) => { if (scrollY > 4) enter(e); });
+})();
+</script>
+</head>
+<body><div id="app" class="flat"><script>document.currentScript.parentNode.className = 'live'</script><!--page--></div><script type="module" src="/src/main.js"></script></body>
+</html>

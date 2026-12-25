@@ -1,0 +1,23 @@
+{
+  "name": "somesh-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180 --strictPort",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --port 5181 --strictPort"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cinzel": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/noto-sans-egyptian-hieroglyphs": "*",
+    "meshoptimizer": "*",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
+  }
+}

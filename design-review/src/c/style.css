@@ -1,0 +1,54 @@
+html:has(#app.c) { background: #0b1526; }   /* same colour past the ends of the page */
+.c { --ink: #f3ece1; position: relative; background: #0b1526; color: var(--ink); font: 450 18px/1.5 'Archivo Variable', 'Arial Narrow', sans-serif; }
+.c:has(.gl.on), .c:has(.gl.on) nav { transition: color .6s; }   /* only once the scene is up, so the first text is readable at once */
+.c .gl { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; }
+.c[data-ink='dark'] { --ink: #1c1712; }
+.c[data-nav='dark'] nav { color: #1c1712; }
+.c[data-nav='light'] nav { color: #f3ece1; }
+.c nav { position: fixed; z-index: 3; inset: 0 0 auto; display: flex; gap: 28px; padding: 28px 40px; }
+.c nav span { margin-right: auto; font-weight: 600; }
+.c a { color: inherit; text-decoration: none; font-weight: 550; }
+.c a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.c a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.c section { position: relative; z-index: 2; min-height: 150vh; }
+.c .hero { min-height: 150vh; padding: 104px 40px 0; }
+.c h1 { margin: 0; max-width: 17em; font-weight: 600; font-stretch: 100%; font-size: clamp(30px, 3.1vw, 48px); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+.c .hero p { max-width: 27em; margin: 16px 0 0; font-size: 19px; text-wrap: balance; }
+.c .stop { display: grid; align-content: center; padding: 0 40px; }
+.c .stop > div { max-width: 460px; }
+.c .low { align-content: end; padding-bottom: calc(50vh + 48px); }
+.c .low > div { max-width: 520px; }
+.c h2 { margin: 0 0 12px; font-weight: 680; font-stretch: 75%; font-size: clamp(38px, 4.4vw, 68px); line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
+.c .stop p { margin: 0 0 20px; }
+.c dl { display: flex; gap: 32px; margin: 0 0 24px; }
+.c dt { white-space: nowrap; font-weight: 650; font-stretch: 75%; font-size: 32px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.c dd { margin: 0; font-size: 16px; line-height: 1.35; }
+.c .stop a { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.c .all { min-height: 100vh; display: grid; align-content: end; padding: 0 40px 32px; }
+.c .tags { position: fixed; z-index: 2; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; opacity: 0; visibility: hidden; }
+.c .tags li { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.c .tags li::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: var(--pole, 32px); background: #1c1712; }
+.c .tags span { position: absolute; left: 0; bottom: var(--pole, 32px); padding: 4px 10px 6px; border-radius: 2px; background: #fffdf8; color: #1c1712; white-space: nowrap; font-size: 14px; line-height: 1.3; box-shadow: 0 1px 3px rgb(20 40 60 / .25); }
+.c .tags b { display: block; font-weight: 680; font-stretch: 75%; font-size: 21px; line-height: 1.15; }
+.c .tags li:nth-child(1) { --pole: 28px; } .c .tags li:nth-child(1) span, .c .tags li:nth-child(2) span, .c .tags li:nth-child(6) span { left: auto; right: -1px; }
+.c .tags li:nth-child(2) { --pole: 44px; } .c .tags li:nth-child(4) { --pole: 36px; } .c .tags li:nth-child(5) { --pole: 28px; }
+@media (min-width: 861px) and (max-height: 820px) {
+  .c .hero { display: grid; grid-template-columns: auto 21em; justify-content: space-between; align-content: start; column-gap: 48px; padding-top: 88px; }
+  .c .hero p { margin-top: 4px; font-size: 18px; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {   /* same switch as `thin` in index.js */
+  .c { font-size: 16px; }
+  .c nav { padding: 20px; gap: 20px; }
+  .c .hero, .c .stop, .c .all { padding-left: 20px; padding-right: 20px; }
+  .c .hero { padding-top: 80px; }
+  .c .all { align-content: start; padding-top: 104px; }
+  .c .hero p { font-size: 17px; }
+  .c .stop { align-content: end; padding-bottom: calc(50vh + 84px); }
+  .c .stop > div { padding: 20px 20px 24px; border-radius: 2px; background: #fffdf8; color: #1c1712; }
+  .c .tags { inset: auto 20px 88px; }
+  .c .tags { border-radius: 2px; background: #fffdf8; padding: 8px 16px; color: #1c1712; }
+  .c .tags li { position: static; width: auto; height: auto; transform: none !important; }
+  .c .tags li::before { display: none; }
+  .c .tags span { position: static; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 0; background: none; box-shadow: none; white-space: normal; text-align: right; }
+  .c .tags b { flex: none; font-size: 20px; }
+}

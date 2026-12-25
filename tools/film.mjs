@@ -1,0 +1,13 @@
+// A film strip of the way in: freezes the opening at the given seconds after the click. Usage: node tools/film.mjs 1534x728 0 0.5 1 ...
+// LOOP=1 films the leap from the last stop back into the O instead (LOOP=-1: the way back), u = 11.5 while it lasts.
+// -> shots/film-<size>-<seconds>.png      env: BASE, WAIT (ms after each step), GO=1 plays it at normal speed instead of freezing it
+import { chromium } from 'playwright-core';
+const [size, ...times] = process.argv.slice(2), [width, height] = size.split('x').map(Number), b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: +(process.env.DPR || 1) }), log = []; await p.routeWebSocket(/.*/, () => {}); p.on('pageerror', (e) => log.push(String(e).slice(0, 400))); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && log.push(m.text().slice(0, 600)));
+await p.goto((process.env.BASE || 'http://localhost:5180/') + '?capture' + (process.env.ASK || '')); await p.waitForFunction(() => window.__stage, null, { timeout: 40000 }).catch((e) => log.push('no world: ' + e.message.slice(0, 80)));
+await p.evaluate((q) => { window.__intro = q; }, +times[0]); await p.waitForFunction(() => document.querySelector('.dusk').hidden, null, { timeout: 8000 }).catch(() => {});
+if (process.env.HIDE !== '0') await p.addStyleTag({ content: 'main, .hours, .pins { opacity: 0 !important }' });
+const loop = +(process.env.LOOP || 0), to = (u) => p.evaluate((u) => { const all = [...document.querySelectorAll('.stop')], i = Math.min(all.length - 1, Math.floor(u)), rest = all[i].offsetTop + Math.max(0, all[i].offsetHeight - innerHeight); scrollTo({ top: u > i ? rest + (u - i) * (all[i + 1].offsetTop - rest) : all[i].offsetTop, behavior: 'instant' }); }, u);
+if (loop) { await p.evaluate(() => { window.__intro = null; }); await to(loop > 0 ? 11 : 11.99); await p.waitForTimeout(700); if (loop < 0) { await p.evaluate(() => { window.__hop = 9; }); await to(11.9); await p.waitForTimeout(300); await to(11.99); await p.waitForTimeout(300); } }
+for (const t of times) { await p.evaluate(([q, l]) => { window[l ? '__hop' : '__intro'] = q; }, [+t, loop]); if (loop) await to(loop > 0 ? 11.5 : 11.6); await p.waitForTimeout(+(process.env.WAIT || 450)); await p.screenshot({ path: `shots/film-${loop ? (loop > 0 ? 'on-' : 'back-') : ''}${size}-${t}.png` }); }
+console.log(size, times.length, 'pictures', log.length ? log.slice(0, 4).join('\n') : 'clean'); await b.close();

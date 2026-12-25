@@ -1,0 +1,14 @@
+// Which shaders make the page wait on a first visit? Lists every blocking call, the shader it waited for and how long that had been compiling already.
+// Usage: node tools/links.mjs
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', process.env.GPU === 'fast' ? '--force_high_performance_gpu' : '--force_low_power_gpu'] }), p = await b.newPage({ viewport: { width: 1536, height: 730 } }); await p.routeWebSocket(/.*/, () => {});
+await p.addInitScript((salt) => {
+  const G = WebGL2RenderingContext.prototype, src = new Map(), part = new Map(), at = new Map(), out = (window.__links = []); let n = 0;
+  const put = G.shaderSource; G.shaderSource = function (s, t) { n++; t = t.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, (m) => /gl_FragCoord|out highp vec4|gl_FragColor|pc_fragColor/.test(t) && !/gl_Position/.test(t) ? `${m} if ( gl_FragCoord.x < -${salt + n}.5 ) discard;` : `${m} if ( gl_VertexID == -${salt + n} ) { gl_Position = vec4( 2.0 ); return; }`); src.set(s, t); put.call(this, s, t); };
+  const attach = G.attachShader; G.attachShader = function (q, s) { part.set(q, [...(part.get(q) || []), s]); attach.call(this, q, s); };
+  const link = G.linkProgram; G.linkProgram = function (q) { at.set(q, performance.now()); link.call(this, q); };
+  const name = (q) => { const t = (part.get(q) || []).map((s) => src.get(s) || ''); return (t[0].match(/#define SHADER_NAME (\S+)/) || t[1]?.match(/#define SHADER_NAME (\S+)/) || [0, t[0].length + '/' + t[1]?.length + ' chars with ' + [...(t[1] || '').matchAll(/uniform \w+ (u[A-Z]\w*|t[A-Z]\w*)/g)].map((m) => m[1]).slice(-7).join(' ')])[1] + (/SAMPLES|instanceMatrix/.test(t[0]) && /#define USE_INSTANCING/.test(t[0]) ? ' instanced' : ''); };
+  for (const k of ['getProgramParameter', 'getProgramInfoLog', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'texImage2D', 'texStorage2D', 'texSubImage2D', 'texSubImage3D', 'readPixels', 'generateMipmap', 'clear']) { const f = G[k]; let last; G[k] = function (...a) { const t = performance.now(), r = f.apply(this, a), d = performance.now() - t; if (d > 12) out.push([Math.round(t), k, Math.round(d), a[0] instanceof WebGLProgram ? name(a[0]) + ', linked ' + Math.round(t - at.get(a[0])) + ' ms before' : '']); return r; }; }
+}, 1e5 + Math.floor(Math.random() * 8e5));
+await p.goto(process.env.BASE || 'http://localhost:5180/', { waitUntil: 'commit' }); await p.waitForSelector('#app.up canvas.on', { timeout: 30000 }); const up = await p.evaluate(() => performance.now()); await p.waitForTimeout(700);
+console.log('up at', Math.round(up)); for (const l of await p.evaluate(() => __links)) console.log(l.join('  ')); await b.close();

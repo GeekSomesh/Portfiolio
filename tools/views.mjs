@@ -1,0 +1,8 @@
+// Viewfinder: tries many camera positions in one page load and lays them out on one sheet.
+// Usage: node tools/views.mjs size columns scale  name=x;y;z;tx;ty;tz;fov;t[;boatx;boatz;heading;light;sx] ...
+import { chromium } from 'playwright-core'; import { execFileSync } from 'node:child_process'; import { SIZE } from './sizes.mjs';
+const [size, cols, k, ...views] = process.argv.slice(2), [width, height] = SIZE[size], b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+const p = await (await b.newContext({ viewport: { width, height } })).newPage(); p.on('pageerror', (e) => console.log('PAGE', String(e).slice(0, 300))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log(m.text().slice(0, 500))); await p.routeWebSocket(/.*/, () => {});
+await p.goto('http://localhost:5180/?capture&cam=0;0.5;0;0;0.5;-50;36;0' + (process.env.WHO ? '&who=' + process.env.WHO : '')); await p.waitForFunction(() => window.__stage, null, { timeout: 25000 }); if (!process.env.TEXT) await p.addStyleTag({ content: '#app > *:not(canvas) { visibility: hidden }' });
+const names = []; for (const v of views) { const [name, cam] = v.split(/=(.*)/s); await p.evaluate((c) => { window.__probe = c; return new Promise((r) => { let n = 0; const f = () => (++n > 4 ? r() : requestAnimationFrame(f)); f(); }); }, cam.split(';').map(Number)); await p.screenshot({ path: `shots/v-${name}.png` }); names.push('v-' + name); }
+await b.close(); console.log(execFileSync('python', ['tools/grid.py', cols, k, ...names]).toString().trim(), names.join(' '));

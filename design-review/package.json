@@ -1,0 +1,23 @@
+{
+  "name": "portfolio-design-review",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5190 --strictPort --host 127.0.0.1",
+    "build": "vite build",
+    "build:single": "vite build --mode single && node -e \"require('fs').copyFileSync('dist-single/index.html', 'portfolio-directions.html')\"",
+    "preview": "vite preview --port 5191 --strictPort --host 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
+  }
+}

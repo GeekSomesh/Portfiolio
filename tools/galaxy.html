@@ -1,0 +1,13 @@
+<!doctype html><title>Milky Way</title><script type="module">
+// Paints the Milky Way in equatorial coordinates, brightest toward Sagittarius, split by its dust lane. node tools/galaxy.mjs saves it as src/world/galaxy.webp
+import * as THREE from 'three'; import { bake } from '/src/world/sky.js';
+const w = 1536, h = w / 2, r = new THREE.WebGLRenderer(), g = bake(w, h, /* glsl */`
+  void main(){
+    float ra = vUv.x * 6.2831853, dec = (vUv.y - .5) * 3.14159265; vec3 e = vec3(cos(dec) * cos(ra), cos(dec) * sin(ra), sin(dec));
+    vec3 pole = vec3(-.8676661, -.1980764, .4559838), core = vec3(-.0548755, -.8734371, -.4838350); float b = asin(clamp(dot(e, pole), -1., 1.)), l = atan(dot(e, cross(pole, core)), dot(e, core));
+    float cen = exp(-l * l * .55), wide = mix(.11, .19, cen), glow = exp(-pow(abs(b) / wide, 1.5)) * mix(.34, 1.25, cen) * (1. + .35 * exp(-pow((l - 1.35) * 2.2, 2.)));
+    float cloud = fbm(e * 7. + 3.), fine = fbm(e * 21.), dust = smoothstep(.40, .66, fbm(e * 9. + 11.) + .22 * exp(-pow((b - .015 - .05 * (cloud - .5)) / .045, 2.))) * exp(-pow(b / .1, 2.)) * smoothstep(2.4, .6, abs(l - .3));
+    float v = glow * (.35 + 1.25 * cloud * cloud + .35 * fine) * (1. - .86 * dust); vec3 c = mix(vec3(.66,.78,1.), vec3(1.,.82,.62), clamp(cen * 1.1 - .1, 0., 1.)) * v;
+    gl_FragColor = vec4(sqrt(clamp(c * .7, 0., 1.)), 1.); }`), px = new Uint8Array(w * h * 4); g.draw(r); r.readRenderTargetPixels(g.target, 0, 0, w, h, px);
+const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h); for (let y = 0; y < h; y++) d.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(d, 0, 0); document.body.append(c); window.__done = c.toDataURL('image/png');
+</script>

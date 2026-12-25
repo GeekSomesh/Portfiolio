@@ -1,0 +1,10 @@
+// How big the name is in the first and in the last view, in pixels: node tools/same-size.mjs w x h ...
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+const list = process.argv.slice(2), base = process.env.BASE || 'http://localhost:5180/', run = async (z) => {
+  const [width, height] = z.split('x').map(Number), p = await (await b.newContext({ viewport: { width, height } })).newPage(); await p.routeWebSocket(/.*/, () => {}); p.on('pageerror', (e) => console.log('PAGE', String(e).slice(0, 300)));
+  await p.goto(base + '?capture'); await p.waitForFunction(() => window.__stage, null, { timeout: 40000 }); const out = [];
+  for (const i of [0, 11]) { await p.evaluate((i) => { const a = document.querySelectorAll('section')[i]; scrollTo({ top: a.offsetTop, behavior: 'instant' }); }, i); await p.waitForTimeout(900);
+    out.push(await p.evaluate((i) => { const { camera, parts } = window.__world, V = camera.position.constructor, HALF = 24.31, D = 50, P = (x, y) => { const q = new V(x, y, -D).project(camera); return [(q.x + 1) / 2 * document.querySelector('canvas').clientWidth, (1 - q.y) / 2 * document.querySelector('canvas').clientHeight]; }; const eye = camera.position.y, a = P(-HALF, 0), c = P(HALF, 8.4), n = document.querySelectorAll('.words')[i], r = [...n.children].filter((q) => getComputedStyle(q).position !== 'absolute' && q.className !== 'note seen').map((q) => q.getBoundingClientRect()); return { width: Math.round(c[0] - a[0]), letters: `${Math.round(c[1])} to ${Math.round(a[1])}`, words: Math.round(Math.max(...r.map((q) => q.bottom))) }; }, i)); if (process.env.SHOT) await p.screenshot({ path: `shots/size-${z}-${i}.png` }); }
+  console.log(z.padEnd(10), out[0].width === out[1].width ? 'same' : 'DIFFERENT', JSON.stringify(out)); await p.close(); };
+for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(run)); await b.close();

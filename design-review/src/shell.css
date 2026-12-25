@@ -1,0 +1,13 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+.gl { opacity: 0; transition: opacity .6s ease-out; }
+.gl.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .gl { transition: none; } }
+.note { position: fixed; z-index: 40; left: 16px; bottom: 72px; margin: 0; padding: 10px 14px; border-radius: 8px; background: #fff; color: #17181b; font: 400 15px/1.4 system-ui, sans-serif; }
+#bar { position: fixed; left: 50%; bottom: 16px; z-index: 50; display: flex; gap: 4px; padding: 4px; transform: translateX(-50%); border-radius: 10px; background: #17181b; box-shadow: 0 4px 16px rgb(0 0 0 / .22); font: 500 15px/1 system-ui, sans-serif; }
+#bar[hidden] { display: none; }
+#bar a { display: grid; place-items: center; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 6px; color: #c9ccd2; text-decoration: none; }
+#bar a:hover { color: #fff; }
+#bar a[aria-current] { background: #f4f4f2; color: #17181b; }
+#bar a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }

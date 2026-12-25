@@ -1,0 +1,9 @@
+// The one-file version opened from disk: does everything start, does scrolling move the camera, does it ask the network for anything?
+import { chromium } from 'playwright-core'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url';
+const url = pathToFileURL(process.argv[2] || 'dist-single/index.html').href, md5 = (b) => createHash('md5').update(b).digest('hex').slice(0, 8);
+const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--disable-features=HardwareMediaKeyHandling', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_low_power_gpu'] });
+const p = await (await b.newContext({ viewport: { width: 1536, height: 730 } })).newPage(), log = [], net = [];
+p.on('pageerror', (e) => log.push('PAGE ' + e)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) log.push(m.text().slice(0, 300)); }); p.on('request', (r) => { if (!/^(data|blob|file):/.test(r.url())) net.push(r.url()); });
+await p.goto(url); await p.waitForSelector('#app.up canvas.on', { timeout: 25000 }); await p.waitForFunction(() => document.querySelector('.dusk').hidden); await p.mouse.click(768, 420); await p.waitForTimeout(5200); const top = md5(await p.screenshot({ path: 'shots/file-1.png' }));
+await p.click('header nav a:text-is("Skills")'); await p.waitForTimeout(6500); const mid = md5(await p.screenshot({ path: 'shots/file-2.png' }));
+console.log(await p.evaluate(() => ({ at: location.hash, y: Math.round(scrollY), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')).filter((v, i, a) => a.indexOf(v) === i).join(', '), icon: document.querySelector('link[rel=icon]').href.slice(0, 24) })), top === mid ? 'SAME PICTURE' : 'picture moved', '| outside requests:', net.length, net.slice(0, 3), '| console:', log.length ? log : 'clean'); await b.close();
