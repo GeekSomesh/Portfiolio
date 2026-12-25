@@ -70,11 +70,13 @@ $('main').addEventListener('focusin', (e) => { const s = e.target.closest('.stop
 const still = $('.still'), press = (on) => { still.setAttribute('aria-pressed', String(on)); still.title = on ? 'Play motion' : 'Pause motion'; still.setAttribute('aria-label', still.title); view?.still(on); };
 still.onclick = () => press(still.getAttribute('aria-pressed') !== 'true'); calm.addEventListener('change', () => press(calm.matches));
 
-// Builds the world. Without WebGL the page stays readable over a still picture; when a phone takes the graphics memory away, the world is built again.
+// Builds the world. Without WebGL, or with nothing but the processor to draw it, every stop shows a finished picture instead; when a phone takes the graphics
+// memory away, the world is built again.
 let turn = 0, again = 2;
 // The two layouts differ in height, so the page is put back on the stop it was at
 const dress = (name) => { const i = here(), same = app.classList.contains(name); app.classList.remove('live', 'up', 'cut', 'flat'); app.classList.add(name); dusk.hidden = !shut(); fit(); if (!same && i) jump(stops[i].offsetTop); };
-function flat(why) { console.warn('Shown without 3D:', why); view = null; still.hidden = true; panes.forEach((p) => { p.style.opacity = ''; p.classList.remove('off'); p._a = null; }); dress('flat'); begin(); }
+const paint = async () => { const { default: files } = await import('./pictures.js'); stops.forEach((s) => { if (!files[s.id] || s.querySelector('.scene')) return; const m = new Image(); m.className = 'scene'; m.alt = ''; m.loading = 'lazy'; m.decoding = 'async'; m.src = files[s.id]; s.prepend(m); }); };
+function flat(why, soon) { console.warn('Shown without 3D:', String(why)); if (!soon) paint(); view = null; still.hidden = true; panes.forEach((p) => { p.style.opacity = ''; p.classList.remove('off'); p._a = null; }); dress('flat'); begin(); }
 async function raise() {
   const mine = ++turn;
   try {
@@ -84,8 +86,8 @@ async function raise() {
     view = v; app.classList.add('up'); setTimeout(() => { if (view) dusk.hidden = true; begin(); }, 900); still.hidden = false; press(calm.matches || still.getAttribute('aria-pressed') === 'true'); fit();
   } catch (e) { if (mine === turn) flat(e); }
 }
-function lost() {
-  turn++; view?.dispose(); flat('the graphics context was lost'); if (again-- < 1) return;
+function lost(why) {
+  if (why) again = 0; turn++; view?.dispose(); flat(why || 'the graphics context was lost', again > 0); if (again-- < 1) return;
   const back = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', back); setTimeout(raise, 600); };
   document.addEventListener('visibilitychange', back); back();
 }

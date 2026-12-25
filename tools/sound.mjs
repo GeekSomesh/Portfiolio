@@ -46,7 +46,7 @@ const allowed = () => run('no-user-gesture-required', async (b) => {
   check('allowed: nothing in the console', !v.log.length, v.log); await v.c.close();
 });
 // Every case is a new visitor, and the page is asked only at the end
-const blocked = () => run('document-user-activation-required', async (b) => {
+const blocked = (from, to) => run('document-user-activation-required', async (b) => {
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, wheel = async (p) => { await p.mouse.move(900, 300); for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 200); await p.waitForTimeout(60); } await p.waitForTimeout(400); };
   const cases = [
     ['a click on the line lets the visitor in, with music', [], {}, async (p) => { await wheel(p); await p.mouse.click(768, 461); }, async (p) => {
@@ -62,7 +62,7 @@ const blocked = () => run('document-user-activation-required', async (b) => {
     ['scrolled past the Moon, the next click starts it', [noGL, () => { const t = setInterval(() => { if (!window.__seen?.some((s) => s.door === 'shut' && s.words === 'hidden')) return; clearInterval(t); setTimeout(() => scrollTo(0, 400), 200); }, 40); }], {}, async (p) => { await p.waitForTimeout(1200); await p.mouse.click(1000, 130); }, null, 'past'],
     ['a link into the middle opens there, a click starts it', [noGL], {}, (p) => p.mouse.click(1000, 330), null, 'deep']
   ];
-  for (const [what, inits, opt, act, after, kind] of cases) {
+  for (const [what, inits, opt, act, after, kind] of cases.slice(from, to)) {
     const { c, log, page } = await visit(b, opt, inits), p = await page(); let free; const gate = new Promise((r) => (free = r)); if (kind === 'late') await p.route(/main\.js|assets\/index-[^/]*\.js/, async (r) => { await gate; r.continue(); });
     if (kind === 'late' && disk) { await c.close(); continue; }
     await p.goto(base + (kind === 'deep' ? '#contact' : ''), { waitUntil: kind === 'late' ? 'commit' : 'load' }); await p.waitForTimeout(inits.length ? 1000 : 4200); await act(p, free); if (kind === 'only') await p.waitForTimeout(1500); else await inside(p);
@@ -72,5 +72,6 @@ const blocked = () => run('document-user-activation-required', async (b) => {
     if (log.length) check('blocked: nothing in the console', false, log); await c.close();
   }
 });
-await Promise.all([part !== 'blocked' && allowed(), part !== 'allowed' && blocked()]);
+// The first two cases take as long as all the others
+if (part !== 'blocked') await allowed(); if (part !== 'allowed') await Promise.all([blocked(0, 2), blocked(2)]);
 console.log(bad.length ? `${bad.length} of ${all.length} wrong` : `all ${all.length} right`);

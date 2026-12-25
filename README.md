@@ -27,7 +27,7 @@ npm run build:single   the whole site as one file, dist-single/index.html
 - Headings are set in Cinzel, everything else in Marcellus; both names stand in the first lines of `src/style.css`. After using a new Egyptian sign in `src/content.js`, run `python tools/signs.py` (needs fontTools and brotli). It puts all three font files into `src/fonts`.
 - The Milky Way is a picture, `src/world/galaxy.webp`. `node tools/galaxy.mjs` paints it again.
 - `node tools/under.mjs 1536x730 1366x650` measures how bright the picture is behind every line of text and names the lines that do not lie on calm ground.
-- After changing the look of the opening, run `node tools/still.mjs` to take its still pictures again. `node tools/dusk.mjs 1536x730 390x844` measures whether the still and the 3D world lie exactly on each other.
+- After changing how anything looks, run `node tools/still.mjs` to take the still pictures again (`still`, `gate`, `stops` or the name of a stop takes only those). `node tools/dusk.mjs 1536x730 390x844` measures whether the still and the 3D world lie exactly on each other.
 - `SOURCES.md` lists where each Egyptian fact comes from.
 
 The files in `tools/` need the dev server running and Microsoft Edge installed.
@@ -35,7 +35,9 @@ The files in `tools/` need the dev server running and Microsoft Edge installed.
 ## How it behaves
 
 - The page is plain HTML first, so it can be read before the 3D world is there, and without it.
-- Built-in graphics get a lighter version of the picture; resolution drops by itself if frames run long.
+- The picture has exactly as many pixels as the screen shows of it, up to twice a Full HD screen (`resize()` in `src/world/stage.js`). With a single one too few the browser stretches the picture, and all of it goes soft.
+- Built-in graphics draw the same picture by cheaper means. Only on the way between two stops, or where even that takes longer than a frame of a film, is it drawn smaller (`src/world/pace.js`). `node tools/fps.mjs 0 1 7` measures how smoothly it runs there.
+- Without a graphics chip at work, or where a frame takes more than an eighth of a second, every stop shows a finished picture from `src/stills` instead, with the words in their usual place.
 - Visitors who ask their system for less motion get cuts instead of camera moves, and there is a pause button in the top bar.
 - The site waits at the Moon for a click, tap or key. Most browsers keep a page silent until then, so the music starts with it; where a browser allows sound at once, it plays from the first moment. The button at the top right mutes it, and it stays muted while the tab is open. `node tools/sound.mjs` checks all of this without a sound.
 - A link into the middle of the site, such as `#skills`, opens there without the Moon.

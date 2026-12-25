@@ -44,11 +44,10 @@ export function night(t) {
 export const AIR = /* glsl */`
   uniform vec3 uMoon, uMoonCol, uZen, uHor, uSun, uSunCol; uniform float uFog, uFogH, uHalo;
   vec3 skyBase(vec3 d){
-    float y = max(d.y, 0.), m = max(dot(d, uMoon), 0.), az = dot(normalize(d.xz + vec2(1e-5)), normalize(uSun.xz)) * .5 + .5, side = pow(az, 5.);
-    vec3 c = mix(uHor, uZen, pow(smoothstep(0., .72, y), .62));
-    c += uSunCol * side * exp(-y * 9.) + uSunCol * vec3(.34,.62,1.3) * side * exp(-y * 3.4) * .16;
-    float low = exp(-y * 5.); vec3 halo = uMoonCol * (vec3(.0085,.0135,.0230) * pow(m, 9.) + vec3(.030,.038,.052) * pow(m, 60.) + .115 * pow(m, 420.)) * uHalo;
-    return c + halo * (.65 + .8 * low);
+    float y = max(d.y, 0.), m = max(dot(d, uMoon), 0.); vec3 c = mix(uHor, uZen, pow(smoothstep(0., .72, y), .62));
+    if (uSunCol.r > 0.) { float az = dot(normalize(d.xz + vec2(1e-5)), normalize(uSun.xz)) * .5 + .5, a2 = az * az, side = a2 * a2 * az; c += uSunCol * side * (exp(-y * 9.) + vec3(.34,.62,1.3) * exp(-y * 3.4) * .16); }
+    float low = exp(-y * 5.), m2 = m * m, m4 = m2 * m2, m8 = m4 * m4, m15 = m8 * m4 * m2 * m, m30 = m15 * m15, m60 = m30 * m30, m120 = m60 * m60;     // to the powers of 9, 60 and 420
+    return c + uMoonCol * (vec3(.0085,.0135,.0230) * m8 * m + vec3(.030,.038,.052) * m60 + .115 * m120 * m120 * m120 * m60) * uHalo * (.65 + .8 * low);
   }
   vec4 air(vec3 cam, vec3 p){
     vec3 v = p - cam; float L = length(v), a = exp(-abs(cam.y) / uFogH), b = exp(-max(p.y, 0.) / uFogH), dy = max(p.y, 0.) - abs(cam.y);

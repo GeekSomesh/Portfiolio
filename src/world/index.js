@@ -45,7 +45,7 @@ const FRONT = ['soren', 'moon', 'brain', 'entity', 'vox', 'core'];              
 
 export async function mount(root, { go, lost, shut = () => false, landed }) {
   const wide = matchMedia('(pointer: coarse)').matches ? 1024 : 2048, figures = sculptures(), pictures = Promise.all([full(wide), milky()]); await Promise.all([document.fonts.load('400 40px Marcellus'), document.fonts.ready]);
-  const stage = new Stage(root, { tone: THREE.AgXToneMapping, exposure: 1.12, shadows: THREE.BasicShadowMap, antialias: false, dpr: [1, 1.8, 1.5] }), { renderer, tier } = stage; stage.lost = lost; await breath();
+  const stage = new Stage(root, { tone: THREE.AgXToneMapping, exposure: 1.12, shadows: THREE.BasicShadowMap, antialias: false, small: wide < 2048 }), { renderer, tier } = stage; stage.lost = lost; await breath();
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.2, 2400);
   renderer.shadowMap.autoUpdate = false;
   const val = (value) => ({ value }), shared = {
@@ -59,19 +59,21 @@ export async function mount(root, { go, lost, shut = () => false, landed }) {
   const film = new Film(renderer, tier, shared), bit = new THREE.PlaneGeometry(), ahead = (what, to, world) => { renderer.setRenderTarget(to); renderer.compile(what, camera, world); renderer.setRenderTarget(null); };
   const early = (m, many) => { ahead(many ? new THREE.InstancedMesh(bit, m, 1) : new THREE.Mesh(bit, m), film.main, scene); return m; }, { make } = materials(shared, tier, early);
   const kit = finishes(make), dress = attire(make, kit.tInk, wide, tier), waves = swell(512), mirror = new THREE.WebGLRenderTarget(4, 4, tier > 1 ? { type: THREE.HalfFloatType, samples: 4 } : LEAN), water = river(make, mirror, waves.texture, tier), sand = desert(make);
-  for (const [what, , to] of film.jobs(camera)) ahead(what, to); ahead(waves.mesh, waves.target); const shade = caster(); shade.side = THREE.BackSide; early(shade); early(shade, true); await breath();
-  const carve = carvings(tier > 1 ? 150 : 104), rock = stone(make, carve.texture), sky = dome(shared, null, null, tier), field = stars(shared), map = chart(); ahead(carve.mesh, carve.target); early(sky.material); scene.add(water, sky, field, map.group); await breath();
-  const noise = (shared.uNoise.value = noiseTexture(512, tier > 1 ? 8 : 2)); await breath();
+  for (const [what, , to] of film.jobs(camera)) ahead(what, to); ahead(waves.mesh, waves.target); const shade = caster(); shade.side = THREE.BackSide; early(shade); early(shade, true); const outline = caster(); Object.assign(outline, { colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }); early(outline); await breath();
+  const carve = carvings(wide > 1024 ? 150 : 104), rock = stone(make, carve.texture), sky = dome(shared, null, null, tier), field = stars(shared), map = chart(); ahead(carve.mesh, carve.target); early(sky.material); scene.add(water, sky, field, map.group); await breath();
+  const noise = (shared.uNoise.value = noiseTexture(512, tier > 1 ? 8 : 4)); await breath();
 
   const temples = build(pages), walls = new THREE.Mesh(temples.geometry, rock); walls.castShadow = true; walls.frustumCulled = false; scene.add(walls);
+  // The temples' distances go down first, a hair further off than they are, then whatever stands before them, and their stone last. So nothing is worked out that something else hides
+  const depths = new THREE.Mesh(temples.geometry, outline); depths.frustumCulled = false; depths.renderOrder = -2; walls.renderOrder = 0.5; scene.add(depths);
   const fire = braziers(make, shared, temples.fires); scene.add(fire.bowls, fire.flame);
-  const land = horizon(sand); scene.add(land, ...palms(make, PALMS), papyrus(make, REEDS));
+  const land = horizon(sand); land.renderOrder = 0.6; scene.add(land, ...palms(make, PALMS), papyrus(make, REEDS));
   scene.add(people(make, FOLK.map(([id, x, z, r]) => ({ at: place(by[id], x, 0, z), r, s: 0.43 * (1 + (Math.abs(x * 7.3) % 1) * 0.06), home: by[id].n }))));
   const forms = await figures, [luna, gal] = await pictures; sky.material.uniforms.tFull.value = luna; sky.material.uniforms.tGal.value = gal; await breath(); const things = objects(kit, forms); scene.add(things.group); await breath(); const who = traveler(dress, forms, shared, luna); scene.add(who.group, who.quay); await breath();
   const barque = boat(make, shared); scene.add(barque.group, barque.glow);
   scene.traverse((o) => { if (o.isMesh && o.castShadow) o.customDepthMaterial = shade; });
 
-  const vcam = new THREE.PerspectiveCamera(), bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); let aspect = 1, thin = false;
+  const vcam = new THREE.PerspectiveCamera(), bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); let aspect = 1, thin = false, glint = 1, turnOf = 0;
   const up = V(0, 1, 0), u2 = V(0, 0, 0), sections = [...root.querySelectorAll('.stop:not(.again)')], again = root.querySelector('.again'), words = [...sections, again].map((s) => s?.querySelector('.words')), stops = STOPS.map((q) => ({ sx: 0, sy: 0, side: 'l', veil: 0, ...q })), way = route(stops, HOME), END = stops.length - 1, stopOf = (id) => stops.findIndex((s) => s.id === id), TOWN = stopOf('town'), SKY = stopOf('sky'), WEIGH = stopOf('entity'), MARKS = stopOf('marks');
 
   // The lens of every stop for this window: field of view lf and picture shift lx, ly
@@ -115,13 +117,13 @@ export async function mount(root, { go, lost, shut = () => false, landed }) {
   const rest = {}, seat = new THREE.PerspectiveCamera(36, 1, 0.2, 2400);
   const chartSky = () => {
     const { w, h } = stage, pane = sections[SKY]?.querySelector('.pane'); if (!pane) return; way(SKY, rest); seat.position.copy(rest.at); seat.lookAt(V(0, 0, 0).copy(rest.at).add(rest.look)); lens(seat, rest); if (!signs.list[0].w) signs.measure();
-    const x = pane.offsetLeft, box = thin ? { x: 20, y: 84, w: w - 40, h: above(words[SKY], h) - 84 - h * 0.10 } : { x, y: 88, w: w - x - 60, h: Math.min(h * 0.68, 620) - 60, head: true }; map.lay(seat, box, w, h, Math.max(1, renderer.getPixelRatio() * Math.min(1.25, h / 800)), thin ? null : (i) => signs.list[i].w - 11);
+    const x = pane.offsetLeft, box = thin ? { x: 20, y: 84, w: w - 40, h: above(words[SKY], h) - 84 - h * 0.10 } : { x, y: 88, w: w - x - 60, h: Math.min(h * 0.68, 620) - 60, head: true }; map.lay(seat, box, w, h, Math.max(1, stage.dpr * Math.min(1.25, h / 800)), thin ? null : (i) => signs.list[i].w - 11);
     if (thin) signs.thin((p) => signs.spot(p, seat, w, h), { left: 8, right: w - 8, avoid: signs.list.map((p) => signs.spot(p, seat, w, h)) }); else signs.list.forEach((p) => (p.on = true));
     if (signs.list.filter((p) => p.on).length < 8) signs.list.forEach((p) => (p.on = false));      // one or two names alone would look like a mistake
   };
   stage.onResize((w, h) => {
     if (goal && (w !== size[0] || h !== size[1])) focus(null); size = [w, h];
-    const p = renderer.getPixelRatio(); aspect = w / h; thin = w < NARROW; film.resize(Math.round(w * p), Math.round(h * p)); mirror.setSize(Math.round(w * p * (tier > 1 ? 0.6 : 0.45)), Math.round(h * p * (tier > 1 ? 0.6 : 0.45))); field.material.uniforms.uPx.value = Math.max(1, (p * h) / 900);
+    const { W, H } = stage, part = tier > 1 ? 0.6 : 0.45; aspect = w / h; thin = w < NARROW; film.resize(W, H); mirror.setSize(Math.round(W * part), Math.round(H * part)); glint = Math.max(1, H / 900);
     if (thin) flood.forEach((n) => { n.style.transform = n.style.visibility = ''; }); [names, signs, levels].forEach((q) => { q.list.forEach((n) => (n.w = 0)); q.a = -1; }); compose(); chartSky(); wake();
   });
 
@@ -164,11 +166,11 @@ export async function mount(root, { go, lost, shut = () => false, landed }) {
     const s = hop ? smooth(OFF, DOWN, hop.t) : 0; return hop ? (hop.back ? 1 - s : s) : inO ? 1 : 0;
   };
 
-  let came = 99, cut = 9, probe = ask.get('cam')?.split(';').map(Number), paused = calm.matches, clock = paused ? 30 : 0, awake = 8, seen = '', swing = 0, drawn = -1; const now = {}, P = V(0, 0, 0), T = V(0, 0, 0), f = V(0, 0, 0), last = V(0, 0, 0), wake = () => { awake = 8; };
+  let came = 99, cut = 9, probe = ask.get('cam')?.split(';').map(Number), paused = calm.matches, clock = paused ? 30 : 0, awake = 8, seen = '', swing = 0, drawn = -1; const now = {}, P = V(0, 0, 0), T = V(0, 0, 0), f = V(0, 0, 0), T2 = V(0, 0, 0), last = V(0, 0, 0), wake = () => { awake = 8; };
   const frame = (dt, time, real) => {
     if (window.__probe) probe = window.__probe; let u = where(); if (shut()) came = cut = 0; else if (came < 9 && !calm.matches) { const was = came; came += real; if (was < DOWN + 0.15 && came >= DOWN + 0.15) landed?.(); } else if (cut < 1) { cut += real; if (came < 9 && cut > 0.35) { came = 99; landed?.(); } wake(); } const was_ = frame.u ?? u; if (Math.abs(u - was_) > 0.02 && held) focus(null); frame.u = u;
     // Nothing is drawn while nothing changes
-    const state = `${u.toFixed(4)} ${thin ? scrollY : 0} ${probe}`; if (state !== seen || !paused || map.busy() || look.moving() || swing > 0 || hop) wake(); seen = state; if (paused && --awake < 0) return; if (!paused && !STILL) clock += dt;
+    const state = `${u.toFixed(4)} ${thin ? scrollY : 0} ${probe}`; if (state !== seen || !paused || map.busy() || look.moving() || swing > 0 || hop || !stage.pace.settled) wake(); seen = state; if (paused && --awake < 0) return; if (!paused && !STILL) clock += dt;
     // With reduced motion the view changes by a fade, not by sailing there
     let dark = 0; if (calm.matches) { const d = Math.abs(u - Math.round(u)); dark = Math.max(smooth(0.12, 0.46, d), smooth(0, 0.3, cut) * smooth(0.95, 0.42, cut)); u = Math.round(u); }
     const t = clock, over = circle(u, was_, real, calm.matches || paused); way(u, now); const round = hop || u > END; if (round) now.t = 1 - over; now.dark = dark; P.copy(now.at); T.copy(P).add(now.look);
@@ -182,25 +184,31 @@ export async function mount(root, { go, lost, shut = () => false, landed }) {
     const near = (i, a = 0.55, b = 0.12) => (probe ? 0 : smooth(a, b, Math.abs(now.stop - i))), charted = near(SKY);
     const dip = round ? smooth(0, 0.42, Math.abs(over - 0.5)) : 1; turn(hourAngle(round ? (over < 0.5 ? 1 : 0) : now.t), sky.material.uniforms.uTurn.value); field.material.uniforms.uTurn.value.copy(sky.material.uniforms.uTurn.value); field.material.uniforms.uStar.value = n.star * (1 - 0.72 * charted) * dip; sky.material.uniforms.uGal.value = 0.03 * dip; map.step(charted, dt, paused);
     temples.fires.forEach((q, i) => { const lit = smooth(0.5 + q.home * 0.24, 1.3 + q.home * 0.24, since), flick = 1 + 0.10 * Math.sin(t * 7.3 + i * 2.1) * Math.sin(t * 4.1 + i) + 0.05 * Math.sin(t * 13.7 + i * 5.3), leads = goal ? (by[goal].n === q.home ? 0.45 : -0.40) : 0; q.glow = damp(q.glow || 0, leads, 5, calm.matches ? 1 : dt); shared.uFire.value[i].set(q.at.x, q.at.y, q.at.z, n.fire * lit * flick * (1 + q.glow * there)); });
-    if (last.distanceToSquared(shared.uMoon.value) > 1e-6 || !lamp.shadow.map) { last.copy(shared.uMoon.value); f.copy(last); f.y = Math.max(f.y, 0.035); lamp.position.copy(lamp.target.position).addScaledVector(f.normalize(), 210); renderer.shadowMap.needsUpdate = true; }
+    // Its shadows move with it; on the way every other frame does for built-in graphics
+    if ((last.distanceToSquared(shared.uMoon.value) > 1e-6 && (tier > 1 || stage.pace.calm > 0 || turnOf)) || !lamp.shadow.map) { last.copy(shared.uMoon.value); f.copy(last); f.y = Math.max(f.y, 0.035); lamp.position.copy(lamp.target.position).addScaledVector(f.normalize(), 210); renderer.shadowMap.needsUpdate = true; }
     // The scales come to rest while you watch: the two records are the same
     { const d = Math.abs(now.stop - WEIGH); if (d > 0.9) swing = 0; else if (d < 0.5) swing = Math.min(9, swing + dt); const a = paused || HOLD ? 0 : 0.30 * Math.exp(-swing * 0.75) * Math.cos(swing * 2.3); things.weigh(swing >= 9 ? 0 : a); }
     // The night boat, always a little ahead
     { const g = barque.group, b = now.boat; g.position.set(b[0], 0.02 + 0.012 * Math.sin(t * 0.9), b[1]); g.rotation.set(0.018 * Math.sin(t * 0.7), b[2], 0.010 * Math.sin(t * 1.1)); g.updateMatrixWorld(); f.copy(barque.lamp).applyMatrix4(g.matrixWorld); shared.uBoat.value.set(f.x, f.y, f.z, (b[3] || 1) * (1 + 0.06 * Math.sin(t * 9.1) * Math.sin(t * 5.3))); }
     // The Night Traveler: whole while you stay, dust on the way
-    { const q = ask.has('who') ? +ask.get('who') : now.stop, i = Math.round(q), form = 1 - smooth(0.14, 0.36, Math.abs(q - i)), view = { still: calm.matches || (paused && !!up_), boat: barque.group, thin: thin || !!stops[i]?.snug, w: stage.w, h: stage.h * renderer.getPixelRatio(), half: Math.tan((stops[END].lf * Math.PI) / 360) * aspect }; if (up_ && i === 0 && tau <= 0) who.be('gate', form, view); else if (up_ && i === 0 && tau < LANDED) who.leap('gate', 'hero', tau, form, view); else if (hop) who.leap(hop.back ? 'hero' : 'last', hop.back ? 'last' : 'hero', hop.t, 1, view); else if (q > END) who.be(inO ? 'hero' : 'last', 1, view); else who.be(stops[i]?.id, form, view); who.land(q > END - 0.5 || !!hop, round ? over : 0, view); }
+    { const q = ask.has('who') ? +ask.get('who') : now.stop, i = Math.round(q), form = 1 - smooth(0.14, 0.36, Math.abs(q - i)), view = { still: calm.matches || (paused && !!up_), boat: barque.group, thin: thin || !!stops[i]?.snug, w: stage.w, h: stage.H, half: Math.tan((stops[END].lf * Math.PI) / 360) * aspect }; if (up_ && i === 0 && tau <= 0) who.be('gate', form, view); else if (up_ && i === 0 && tau < LANDED) who.leap('gate', 'hero', tau, form, view); else if (hop) who.leap(hop.back ? 'hero' : 'last', hop.back ? 'last' : 'hero', hop.t, 1, view); else if (q > END) who.be(inO ? 'hero' : 'last', 1, view); else who.be(stops[i]?.id, form, view); who.land(q > END - 0.5 || !!hop, round ? over : 0, view); }
     { const k = probe ? probe.slice(12) : now.key; if (k?.length) shared.uKey.value.set(k[0], k[1], k[2], k[3]); }
     // Camera. The first and last view keep the picture plane square to the letters and shift the lens instead of tilting.
     const sway = calm.matches || probe ? 0 : 1; P.x += (stage.pointer.x * 0.55 + Math.sin(t * 0.23) * 0.06) * sway * (0.5 + 0.5 * flat); P.y += stage.pointer.y * 0.12 * sway;
     { const was = there, q = look.now; there = near(TOWN); if (goal && was > 0.3 && there <= 0.3) focus(null);
       base.at.copy(P); base.look.copy(T).sub(P).normalize(); base.lf = now.lf; base.lx = now.lx; base.ly = now.ly; look.step(dt, calm.matches); const a = q.a * there; if (a > 0.0005) { P.addScaledVector(q.move, there); T.copy(base.look).addScaledVector(q.turn, there).normalize().multiplyScalar(20).add(P); now.lx += q.x * there; now.ly += q.y * there; if (!thin && now.dim) { const e = words[TOWN].getBoundingClientRect().right; now.veil = lerp(now.veil, 0.95, a); now.dim = [lerp(now.dim[0], (e + 92) / stage.w, a), lerp(now.dim[1], (e - 56) / stage.w, a)]; } } }
     if (flat > 0.999 && !probe) T.set(P.x, P.y, P.z - 50); if (up_) { P.lerp(f.copy(START).addScaledVector(T.set(stage.pointer.x * 0.5, stage.pointer.y * 0.2, 0), sway), 1 - k); T.set(P.x, P.y, P.z - 50); fly(k, up_, now, aspect, (Math.max(0, who.group.position.y - who.gate.y) / (P.z - who.group.position.z)) * 0.7 * (1 - k), now); } camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(T); lens(camera, now); if (sway && !paused) who.watch(camera, stage.pointer.x, dt);
+    // How large to draw this frame. Reflections and haze are drawn anew every time: when they took turns, the water moved in jerks
+    const moving = !calm.matches && (Math.abs(u - was_) > 1e-5 || !!hop || (tau > 0 && tau < LANDED) || look.moving()), size = stage.size(moving, real); field.material.uniforms.uPx.value = glint * size; map.scale(size); turnOf ^= 1;
     // Mirror in the water. Seen from high above, the pyramids' reflections would hang over the town, so they sink away.
-    vcam.position.set(P.x, -P.y, P.z); f.set(0, 0, -1).applyQuaternion(camera.quaternion); up.set(0, 1, 0).applyQuaternion(camera.quaternion); vcam.up.set(up.x, -up.y, up.z); vcam.lookAt(P.x + f.x, -P.y - f.y, P.z + f.z); vcam.near = camera.near; vcam.far = camera.far; vcam.projectionMatrix.copy(camera.projectionMatrix); vcam.projectionMatrix.elements[8] *= -1; vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert(); vcam.updateMatrixWorld(); water.material.uniforms.uMirrorM.value.copy(bias).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
+    vcam.position.set(P.x, -P.y, P.z); f.set(0, 0, -1).applyQuaternion(camera.quaternion); up.set(0, 1, 0).applyQuaternion(camera.quaternion); vcam.up.set(up.x, -up.y, up.z); vcam.lookAt(P.x + f.x, -P.y - f.y, P.z + f.z); vcam.near = camera.near; vcam.far = camera.far; vcam.projectionMatrix.copy(camera.projectionMatrix); vcam.projectionMatrix.elements[8] *= -1; vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert(); vcam.updateMatrixWorld(); shared.uShade.value *= 2; water.material.uniforms.uMirrorM.value.copy(bias).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
+    // Only water looks into it, so what lies above the horizon, and a little more for the ripples, is not drawn at all
+    { const a = Math.max(2, Math.round(mirror.width * size)), b = Math.max(2, Math.round(mirror.height * size)), q = water.material.uniforms, flat_ = Math.hypot(f.x, f.z), line = flat_ > 0.05 ? T2.set(P.x + (f.x / flat_) * 1e4, P.y, P.z + (f.z / flat_) * 1e4).project(camera).y : 1, c = Math.min(b, Math.max(2, Math.ceil(b * (line * 0.5 + 0.56)))), k = b / c, e = vcam.projectionMatrix.elements;
+      mirror.viewport.set(0, 0, a, c); q.uPart.value.set(a / mirror.width, b / mirror.height); q.uReach.value = Math.min(0.998, (c - 1) / b); if (c < b) { for (let i = 0; i < 16; i += 4) e[i + 1] = e[i + 1] * k + e[i + 3] * (k - 1); vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert(); } }
     water.visible = field.visible = map.group.visible = false; land.scale.y = Math.max(0.001, 1 - smooth(9, 24, P.y)); land.visible = land.scale.y > 0.01; things.detail(null); who.detail(null); renderer.setRenderTarget(mirror); renderer.render(scene, vcam); things.detail(P); who.detail(P, Math.tan((camera.fov * Math.PI) / 360) / 0.325); water.visible = field.visible = land.visible = true; map.group.visible = charted > 0.01; land.scale.y = 1;
     shared.tShadow.value = lamp.shadow.map?.depthTexture || null; shared.uShadowM.value.copy(lamp.shadow.matrix); shared.uShade.value = shared.tShadow.value ? 1 : 0;
     if (thin) now.words = clamp((words[Math.round(now.stop)]?.getBoundingClientRect().top ?? 0) / stage.h, 0.02, 0.8);
-    film.quiet(now, thin); if (STILL) film.out.material.uniforms.uRim.value = 0; film.render(scene, camera, lamp, { time: t, noise, beam: [n.moon[0] * 0.62, n.moon[1] * 0.80, n.moon[2] * 1.15], shafts: 0.6 * shared.uHalo.value });
+    film.quiet(now, thin); if (STILL) film.out.material.uniforms.uRim.value = 0; film.render(scene, camera, lamp, { size, time: t, noise, beam: [n.moon[0] * 0.62, n.moon[1] * 0.80, n.moon[2] * 1.15], shafts: 0.6 * shared.uHalo.value });
     // Names follow the picture
     const { w, h } = stage; signs.draw(camera, w, h, charted * (1 - dark), thin ? now.words * h - 16 : h); if (charted > 0.01 && map.reach !== drawn) { drawn = map.reach; signs.list.forEach((p, i) => (p.el.style.opacity = map.seen(i).toFixed(2))); } if (!thin) { names.draw(camera, w, h, near(TOWN, 0.42, 0.1) * (1 - dark)); names.keep(look.now.a, goal, words[TOWN].getBoundingClientRect().right + 12, 64, w - 62); if (near(MARKS, 0.9, 0.8) > 0) levels.draw(camera, w, h, 1); } else names.draw(camera, w, h, 0);
   };

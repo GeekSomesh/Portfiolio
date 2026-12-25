@@ -21,7 +21,7 @@ export function chart() {
   const pts = new THREE.Points(p, new THREE.ShaderMaterial({ ...soft,
     vertexShader: 'attribute float aLit, aTies, aX; uniform float uOn, uPx, uReach; varying vec3 vC; void main(){ vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; float s = smoothstep(0., .05, uReach - aX), flare = 1. + 1.6 * s * smoothstep(.35, .05, uReach - aX); gl_PointSize = (12. + 1.7 * aTies + aLit * 5.) * uPx; vC = mix(vec3(1.5, 1.7, 2.1), vec3(2.7, 1.75, .78), aLit) * (.8 + .12 * aTies) * flare * s * uOn; }',
     fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vC * (exp(-r * r * 22.) * 2.4 + .16 * exp(-r * 5.)) * smoothstep(1., .7, r), 1.); }' }));
-  for (const m of [web, pts]) { m.frustumCulled = false; m.renderOrder = -1; group.add(m); } let reach = 0, on = 0;
+  for (const m of [web, pts]) { m.frustumCulled = false; m.renderOrder = -1; group.add(m); } let reach = 0, on = 0, dot = 1;
 
   // Moves stars apart until no two names touch; `size(i)` is the width of a name
   const settle = (P, size, box) => { const R = (i, m) => [P[i][0] - 7 - m, P[i][1] - 12, P[i][0] + 14 + size(i) + m, P[i][1] + 12]; for (let k = 0; k < 160; k++) { let moved = false; for (let i = 0; i < N; i++) { const q = P[i]; for (let j = 0; j < i; j++) { const a = R(i, 3), b = R(j, 3), ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (ox <= 0 || oy <= 0) continue; moved = true; const c = ox < oy * 1.4 ? 0 : 1, s = ((c ? oy : ox) / 2 + 0.5) * (P[i][c] >= P[j][c] ? 1 : -1); P[i][c] += s; P[j][c] -= s; } q[0] = Math.min(Math.max(q[0], box.x + 8), box.x + box.w - size(i) - 14); q[1] = Math.min(Math.max(q[1], box.y + 14), box.y + box.h - 12); if (box.head && q[0] < box.x + HEAD[0] && q[1] < box.y + HEAD[1] + 12) { q[1] = box.y + HEAD[1] + 12; } } if (!moved) break; } return P; };
@@ -31,8 +31,9 @@ export function chart() {
     lay(camera, box, w, h, px, size) {
       const v = new THREE.Vector3(), eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld), P = spots.map(([x, y]) => [box.x + x * box.w, box.y + y * box.h]); if (size) settle(P, size, box);
       P.forEach(([x, y], i) => { v.set((x / w) * 2 - 1, 1 - (y / h) * 2, 0.5).unproject(camera).sub(eye).normalize(); dirs[i].copy(v); at.setXYZ(i, v.x, v.y, v.z); X[i] = (x - box.x) / box.w; }); at.needsUpdate = ax.needsUpdate = true;
-      links.forEach(([a, b], i) => { dirs[a].toArray(A.array, i * 3); dirs[b].toArray(B.array, i * 3); T.setXY(i, X[a], X[b]); }); A.needsUpdate = B.needsUpdate = T.needsUpdate = true; uni.uRes.value.set(w, h); uni.uPx.value = px;
+      links.forEach(([a, b], i) => { dirs[a].toArray(A.array, i * 3); dirs[b].toArray(B.array, i * 3); T.setXY(i, X[a], X[b]); }); A.needsUpdate = B.needsUpdate = T.needsUpdate = true; uni.uRes.value.set(w, h); uni.uPx.value = dot = px;
     },
+    scale(k) { uni.uPx.value = dot * k; },
     // Lights one star, its lines and the stars they lead to. Returns those stars.
     light(i) { const near = new Set(i == null ? [] : [i]); links.forEach((l, k) => { const y = l.includes(i); hot.setX(k, y ? 1 : 0); if (y) l.forEach((q) => near.add(q)); }); for (let k = 0; k < N; k++) lit.setX(k, near.has(k) ? 1 : 0); hot.needsUpdate = lit.needsUpdate = true; uni.uPick.value = near.size ? 1 : 0; return near; },
     // It draws itself from left to right each time it comes into view

@@ -3,20 +3,24 @@ import * as THREE from 'three';
 import { AIR } from './sky.js';
 
 export const FIRES = 20;
+// Where the soft edge of a shadow is felt for: points spread over a disc, turned a little differently at every pixel
+const spread = (n) => Array.from({ length: n }, (_, i) => { const r = Math.sqrt((i + 0.5) / n), a = i * 2.39996; return `vec2(${(r * Math.cos(a)).toFixed(7)}, ${(r * Math.sin(a)).toFixed(7)})`; });
 export const LIGHT = (tier) => /* glsl */`
   uniform sampler2D uNoise; uniform float uTime, uAmb; uniform vec3 uFireCol; uniform vec4 uBoat, uKey, uDisc; ${AIR}
   uniform highp sampler2D tShadow; uniform mat4 uShadowM; uniform float uShade;
   float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
   float h1(float n){ return fract(sin(n * 91.3458) * 47453.5453); } float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float moonlit(vec3 p, vec3 n){
-    if (uShade < .5) return 1.; vec4 s = uShadowM * vec4(p + n * .09, 1.); if (any(lessThan(s.xyz, vec3(0.))) || any(greaterThan(s.xyz, vec3(1.)))) return 1.;
-    float phi = ign(gl_FragCoord.xy) * 6.2831853, lit = 0., near = 0.; const int N = ${tier > 1 ? 14 : 8};
-    vec2 q = vec2(cos(phi), sin(phi)); for (int i = 0; i < 3; i++) { near = max(near, s.z - textureLod(tShadow, s.xy + q * .0035, 0.).r); q = vec2(-q.x * .5 - q.y * .866, q.x * .866 - q.y * .5); }
+    if (uShade < .5) return 1.; bool plain = uShade > 1.5; vec4 s = uShadowM * vec4(p + n * .09, 1.); if (any(lessThan(s.xyz, vec3(0.))) || any(greaterThan(s.xyz, vec3(1.)))) return 1.;
+    float phi = ign(gl_FragCoord.xy) * 6.2831853, lit = 0., near = 0.;
+    vec2 q = vec2(cos(phi), sin(phi)); for (int i = 0; i < 3; i++) { float d = textureLod(tShadow, s.xy + q * (plain ? .0016 : .0035), 0.).r; near = max(near, s.z - d); lit += step(s.z - .0011, d); q = vec2(-q.x * .5 - q.y * .866, q.x * .866 - q.y * .5); }
+    if (plain) return lit / 3.; lit = 0.;                                // in a reflection, which the ripples blur anyway
     float rad = mix(.0007, .0042, clamp(near * 9., 0., 1.));
-    for (int i = 0; i < N; i++) { float r = sqrt((float(i) + .5) / float(N)) * rad, a = float(i) * 2.39996 + phi; lit += step(s.z - .0011, textureLod(tShadow, s.xy + vec2(cos(a), sin(a)) * r, 0.).r); }
-    return lit / float(N);
+    mat2 R = mat2(q.x, q.y, -q.y, q.x) * rad; float z = s.z - .0011;
+    ${spread(tier > 1 ? 14 : 8).map((v) => `lit += step(z, textureLod(tShadow, s.xy + R * ${v}, 0.).r);`).join(' ')}
+    return lit / ${tier > 1 ? 14 : 8}.;
   }
-  vec3 dome(vec3 n){ vec3 sky = uZen * 1.5 + uHor * 1.1, low = uHor * .55 + uMoonCol * .010; float w = max(dot(n, normalize(vec3(uSun.x, .16, uSun.z))) * .5 + .5, 0.); return mix(low, sky, n.y * .5 + .5) * uAmb + uSunCol * w * w * w * .30; }
+  vec3 dome(vec3 n){ vec3 c = mix(uHor * .55 + uMoonCol * .010, uZen * 1.5 + uHor * 1.1, n.y * .5 + .5) * uAmb; if (uSunCol.r > 0.) { float w = max(dot(n, normalize(vec3(uSun.x, .16, uSun.z))) * .5 + .5, 0.); c += uSunCol * w * w * w * .30; } return c; }
   // wrapped, with a gentler fall-off than nature's so that a brazier reaches the cornice
   vec3 fire(vec4 f, float k, vec3 p, vec3 n){ vec3 l = f.xyz - p; float d = length(l), w = max((dot(n, l / d) + .16) / 1.16, 0.), x = d / (k * 2.5); return uFireCol * f.w * w / (1. + x * sqrt(x) * 1.35); }
   float faces(vec4 f, vec3 p, vec3 g){ return smoothstep(-.10, .22, dot(g, normalize(f.xyz - p))); }

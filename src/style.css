@@ -173,18 +173,20 @@ dt { min-width: 72px; font-size: 25px; line-height: 1.3; }
 @media (max-width: 440px) { header nav a:first-child { display: none; } }
 @media (max-width: 384px) { header { gap: 8px; font-size: 16px; } .me { font-size: 14px; } header nav { gap: 12px; } }
 @media (max-width: 340px) { header { font-size: 15px; } .me { font-size: 13px; } }
-/* Without WebGL: the opening as a still, then the words on a plain night */
-.flat .seen { display: none; }
-.flat .hero { min-height: 100svh; }
-.flat .hero::before { content: ''; position: absolute; z-index: -1; inset: 64px 0 0; background: url(./still.webp) center top / cover no-repeat; -webkit-mask: linear-gradient(transparent, #000 25% 80%, transparent); mask: linear-gradient(transparent, #000 25% 80%, transparent); }
-.flat .pane, .flat .right .pane, .flat #experience .pane { width: min(100%, 640px); min-height: 0; margin: 0 auto; padding: 112px 0 40px; }
-.flat .hero .pane { width: auto; padding-top: 104px; }
-.flat .last .pane { min-height: 64svh; }
-.flat .last .note { position: static; width: auto; margin-top: 32px; }
-.flat :is(.hours, .again) { display: none; }
-@media (max-width: 1100px) { .flat .pane, .flat .right .pane, .flat #experience .pane { padding: 88px 0 32px; } }
-@media (max-aspect-ratio: 1/1) {
-  .flat .hero { min-height: 0; padding-bottom: 60vw; }
-  .flat .hero::before { inset: auto 0 0; aspect-ratio: 1.7; background-size: 114% auto; -webkit-mask: linear-gradient(transparent, #000 20% 84%, transparent); mask: linear-gradient(transparent, #000 20% 84%, transparent); }
+/* Where the 3D world cannot be had, every stop has its finished picture (tools/still.mjs) and the words stand where they always do.
+   In a picture everything of interest starts a third of the way in, so it is made just small enough for that to clear the words */
+.scene, .flat :is(.seen, .hours, .again) { display: none; }
+.flat .scene, .flat .hero::before { --soft-ends: linear-gradient(transparent, #000 14% 86%, transparent); position: absolute; z-index: -1; -webkit-mask: var(--soft-ends); mask: var(--soft-ends); }
+.flat .scene { display: block; right: 0; top: 50%; translate: 0 -50%; width: min(100%, (100vw - var(--edge) - 464px) / .67); max-height: 100%; aspect-ratio: 2; object-fit: cover; -webkit-mask: var(--soft-ends), linear-gradient(90deg, transparent, #000 16%); -webkit-mask-composite: source-in; mask: var(--soft-ends) intersect, linear-gradient(90deg, transparent, #000 16%); }
+.flat .right .scene { right: auto; left: 0; width: 100%; object-position: 50% 0; -webkit-mask: var(--soft-ends); mask: var(--soft-ends); }
+.flat .last .scene { top: auto; bottom: 0; translate: none; width: 100%; -webkit-mask: var(--soft-ends); mask: var(--soft-ends); }
+.flat .hero::before { content: ''; inset: auto 0 0; width: 100%; max-height: 100%; aspect-ratio: 1.96; background: url(./still.webp) center top / cover no-repeat; }
+@media (max-width: 1100px) {
+  .flat .pane, .flat .right .pane, .flat #experience .pane { width: min(100%, 640px); max-width: none; min-height: 0; padding: 8px 0 40px; }
+  .flat .scene, .flat .right .scene, .flat .last .scene { position: static; translate: none; width: calc(100% + 2 * var(--edge)); max-height: 64svh; aspect-ratio: 1.3; margin: 0 calc(-1 * var(--edge)); object-position: 100% 50%; -webkit-mask: var(--soft-ends); mask: var(--soft-ends); }
+  .flat .right .scene { object-position: 14% 50%; }
+  .flat .last .scene { aspect-ratio: 1.7; object-position: 50% 50%; }
+  .flat .hero { padding-bottom: 60vw; }
+  .flat .hero .pane { padding-top: 88px; }
+  .flat .hero::before { aspect-ratio: 1.7; background-size: 114% auto; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
